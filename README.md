@@ -4,6 +4,8 @@ The API and architecture behind Ironwood Method, an app for keeping your trainin
 
 It's a dashboard, not a workout plan. You judge your own effort, and nothing is capped or corrected.
 
+The project also maintains its architecture under version control, using a CALM architecture model, which is documented in the [architecture folder](calm-architecture/README.md).
+
 - **Try the app:** [ironwood-method.vercel.app](https://ironwood-method.vercel.app). Anyone with a Google account can sign in.
 - **See the architecture:** start with the [diagrams](calm-architecture/diagrams.md), then [how this project uses architecture as code](calm-architecture/README.md).
 
@@ -44,7 +46,11 @@ A Spring Boot API on Java 25 stores its data in Postgres. It runs as a container
 | Domain | Plain Java rules: week dates, totals, targets. No Spring, no database |
 | Repositories | Store and fetch data, always filtered by user |
 
-The project uses **architecture as code**. The architecture is kept in Git next to the code: [decision records](docs/adr/) for the reasons, and a [FINOS CALM](https://calm.finos.org) model that generates the [diagrams](calm-architecture/diagrams.md). Checks on every push fail if the model is invalid or the diagrams are out of date.
+### Architecture as code
+
+The project uses **architecture as code**. The architecture is kept in Git next to the code: [decision records](docs/adr/) for the reasons, and a [FINOS CALM](https://calm.finos.org) model that generates the [diagrams](calm-architecture/diagrams.md). Claude compares each change with them and flags any drift. A person then decides whether to stop, correct the code or change the architecture. Checks on every push fail if the model is invalid or the diagrams are out of date.
+
+[How this project uses architecture as code](calm-architecture/README.md) explains the method, follows one real change from start to finish, and shows how to try it yourself.
 
 ## Privacy
 
