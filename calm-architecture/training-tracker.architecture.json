@@ -4,7 +4,7 @@
   "name": "Ironwood Method",
   "description": "An API and web client for logging training and seeing the week's balance across conditioning, strength, power, and joint health and mobility.",
   "metadata": {
-    "status": "Agreed in ADR 0006, not deployed yet",
+    "status": "live",
     "scope": "The whole system. Clients are black boxes that call the API. Covers the main parts, hosting, network hops and protocols, and the flows for signing in and logging a session. Code layers are not modelled yet.",
     "views": "Both views in diagrams.md come from this file. A relationship marked with the view high-level or detailed appears only in that one."
   },
