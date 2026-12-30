@@ -2,7 +2,7 @@
 
 **How does this project use architecture as code?** The architecture of [Ironwood Method](../README.md) is one JSON model, kept in Git next to the code:
 
-- **The diagrams are generated** from the model, never drawn by hand.
+- **The diagrams are generated** from the model, never drawn by hand. [`calm-views`](https://github.com/Architecture-Squad/calm-views), our open-source Claude Code skill, adds a technical view that CALM's standard output doesn't have.
 - **[Decision records](../docs/adr/)** (ADRs) hold the reasons behind it.
 - **Claude compares each change** with the model and the decision records, and flags any difference.
 - **A person decides** what to do about it.
@@ -35,12 +35,20 @@ The layers inside the API, such as controllers and services, are not in the mode
 
 ## The method
 
+| Part | Job |
+|---|---|
+| CALM model | Holds the architecture |
+| [`calm-views`](https://github.com/Architecture-Squad/calm-views) | Supplies the diagram template, the extra fields and a checker that finds gaps |
+| CALM CLI | Validates the model and generates the diagrams |
+| Claude | Compares each change with the model and the decision records, and flags drift |
+| A person | Decides what to do about it |
+
 One model produces two views of the same system:
 
 - **High-level view:** the main parts and what they do for each other.
 - **Technical view:** where each part runs, with every network hop, protocol, port and form of access.
 
-The standard output of CALM's `docify` command doesn't include the technical view. We add it with our own template, a few extra fields and five habits.
+The standard output of CALM's `docify` command doesn't include the technical view. `calm-views` adds it, with a template and a few extra fields. We then follow five habits.
 
 ### 1. Start from what is really there
 
@@ -57,7 +65,7 @@ The diagrams are overwritten each time, so detail added there is lost. These `me
 | `access` | How the caller proves who it is |
 | `view` | Limits a relationship to the `high-level` or `detailed` view. Without it, the relationship is in both |
 
-They are our own convention, not part of the CALM standard. Protocols and ports go on each part's interfaces. FINOS's guidance recommends this for protocols, but the CALM 1.4 schema doesn't define either field.
+They are the `calm-views` convention, not part of the CALM standard. Protocols and ports go on each part's interfaces. FINOS's guidance recommends this for protocols, but the CALM 1.4 schema doesn't define either field.
 
 ### 3. Show the hidden hops
 

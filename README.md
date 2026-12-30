@@ -48,7 +48,11 @@ A Spring Boot API on Java 25 stores its data in Postgres. It runs as a container
 
 ### Architecture as code
 
-The project uses **architecture as code**. The architecture is kept in Git next to the code: [decision records](docs/adr/) for the reasons, and a [FINOS CALM](https://calm.finos.org) model that generates the [diagrams](calm-architecture/diagrams.md). Claude compares each change with them and flags any drift. A person then decides whether to stop, correct the code or change the architecture. Checks on every push fail if the model is invalid or the diagrams are out of date.
+The project uses **architecture as code**. The architecture is kept in Git next to the code: [decision records](docs/adr/) for the reasons, and a [FINOS CALM](https://calm.finos.org) model that the [diagrams](calm-architecture/diagrams.md) are generated from.
+
+The diagrams are generated with CALM's own tool and a template from [`calm-views`](https://github.com/Architecture-Squad/calm-views), our open-source Claude Code skill. It gives two views of the same model: a high-level one, and a technical one with hosting, network hops, protocols and access.
+
+Claude compares each change with the model and the decision records, and flags any drift. A person then decides whether to stop, correct the code or change the architecture. Checks on every push fail if the model is invalid or the diagrams are out of date.
 
 [How this project uses architecture as code](calm-architecture/README.md) explains the method, follows one real change from start to finish, and shows how to try it yourself.
 

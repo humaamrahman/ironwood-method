@@ -5,6 +5,8 @@ architecture: training-tracker.architecture.json
 
 Generated from `training-tracker.architecture.json`. Don't edit `diagrams.md` by hand: change the model or `diagrams.template.hbs`, then run the command in `CLAUDE.md`.
 
+The layout, including the technical view, comes from [`calm-views`](https://github.com/Architecture-Squad/calm-views), a Claude Code skill for CALM models. [How this project uses it](README.md).
+
 - [High-level view](#high-level-view): the main parts and what they do for each other.
 - [Technical view](#technical-view): hosting, network hops, protocols and access.
 - Flows, step by step: Sign in, Log a session.
