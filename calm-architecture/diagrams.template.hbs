@@ -1,0 +1,45 @@
+# Architecture diagrams
+
+Generated from `training-tracker.architecture.json`. Don't edit `diagrams.md` by hand: change the model or `diagrams.template.hbs`, then run the command in `CLAUDE.md`.
+
+- [High-level view](#high-level-view): the main parts and what they do for each other.
+- [Technical view](#technical-view): hosting, network hops, protocols and access.
+- Flows, step by step:{{#each flows}} {{{name}}}{{#unless @last}},{{/unless}}{{/each}}.
+
+## High-level view
+
+{{!-- A new relationship has to be added to this list to appear here. --}}
+{{block-architecture this include-containers="none" render-node-type-shapes=true focus-relationships="trainee-uses-web-app,web-app-calls-training-api,web-app-uses-google-sign-in,training-api-uses-google-sign-in,training-api-uses-training-database,backup-script-reads-training-database"}}
+
+## Technical view
+
+Boxes show where each part runs. Arrows show each network connection, with its protocol and port.
+
+```mermaid
+flowchart TB
+{{#each nodes}}{{#if metadata.technology}}    {{unique-id}}["<b>{{{name}}}</b><br/>{{{metadata.technology}}}"]
+{{/if}}{{/each}}{{#each relationships}}{{#with this.relationship-type.deployed-in}}    subgraph {{container}}["{{#each @root.nodes}}{{#if (eq this.unique-id ../container)}}{{{name}}}{{#if metadata.region}} ({{{metadata.region}}}){{/if}}{{/if}}{{/each}}"]
+{{#each nodes}}        {{this}}
+{{/each}}    end
+{{/with}}{{/each}}{{#each relationships}}{{#if this.relationship-type.connects}}{{#unless (eq metadata.view "high-level")}}    {{this.relationship-type.connects.source.node}} -->|"{{#each @root.nodes}}{{#if (eq this.unique-id ../this.relationship-type.connects.destination.node)}}{{#each interfaces}}{{#if (eq this.unique-id ../../this.relationship-type.connects.destination.interfaces.[0])}}{{{protocol}}}<br/>port {{port}}{{/if}}{{/each}}{{/if}}{{/each}}"| {{this.relationship-type.connects.destination.node}}
+{{/unless}}{{/if}}{{/each}}```
+
+### Connections
+
+| From | What it does | To | Protocol | Port | Access |
+|---|---|---|---|---|---|
+{{#each relationships}}{{#if this.relationship-type.connects}}{{#unless (eq metadata.view "high-level")}}| {{#each @root.nodes}}{{#if (eq this.unique-id ../this.relationship-type.connects.source.node)}}{{{name}}}{{/if}}{{/each}} | {{{description}}} | {{#each @root.nodes}}{{#if (eq this.unique-id ../this.relationship-type.connects.destination.node)}}{{{name}}}{{/if}}{{/each}} | {{#each @root.nodes}}{{#if (eq this.unique-id ../this.relationship-type.connects.destination.node)}}{{#each interfaces}}{{#if (eq this.unique-id ../../this.relationship-type.connects.destination.interfaces.[0])}}{{{protocol}}} | {{port}}{{/if}}{{/each}}{{/if}}{{/each}} | {{{metadata.access}}} |
+{{/unless}}{{/if}}{{/each}}
+### Parts
+
+| Part | What it is |
+|---|---|
+{{#each nodes}}{{#unless (eq unique-id "training-tracker")}}| {{{name}}} | {{{description}}} |
+{{/unless}}{{/each}}
+{{#each flows}}
+## {{{name}}}
+
+{{{description}}}
+
+{{flow-sequence @root flow-id=this.unique-id}}
+{{/each}}

@@ -1,0 +1,20 @@
+# Secrets and links to hosting accounts
+.env*
+!.env.example
+.vercel
+.neon
+
+# Build output
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# Editors
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Installed locally, see calm-architecture/README.md
+.claude/

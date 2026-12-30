@@ -1,0 +1,34 @@
+#!/bin/sh
+# Scans the commits about to be pushed for secrets, and stops the push if it finds any.
+# Git runs the copy in .git/hooks, so copy this file there again after changing it. See README.md.
+
+remote="$1"
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "Push stopped: gitleaks isn't installed, so the commits can't be scanned for secrets." >&2
+  echo "Install it as README.md describes, then restart the terminal or editor." >&2
+  exit 1
+fi
+
+# Git sends one line for each branch or tag being pushed.
+while read -r local_ref local_sha remote_ref remote_sha; do
+  # An all-zero ID means the branch is being deleted, so there is nothing to scan.
+  case "$local_sha" in
+    *[!0]*) ;;
+    *) continue ;;
+  esac
+
+  # Scan only the commits the remote doesn't have yet.
+  output=$(gitleaks git . --log-opts="$local_sha --not --remotes=$remote" --redact --no-banner --no-color --verbose </dev/null 2>&1)
+  result=$?
+  printf '%s\n' "$output" >&2
+
+  # gitleaks can report success even when Git gave it an error, so look for logged errors too.
+  if [ "$result" -ne 0 ] || printf '%s\n' "$output" | grep -Eq ' (ERR|FTL) '; then
+    echo "Push stopped: gitleaks found a possible secret in $local_ref, or could not finish the scan." >&2
+    echo "A real secret must be replaced where it was issued and removed from the commits, not just deleted in a new one." >&2
+    exit 1
+  fi
+done
+
+exit 0

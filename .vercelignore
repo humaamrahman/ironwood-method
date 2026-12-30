@@ -1,0 +1,11 @@
+# Only the server is uploaded. This file replaces .gitignore for Vercel uploads.
+/*
+!/Dockerfile
+!/.dockerignore
+!/vercel.json
+!/pom.xml
+!/mvnw
+!/.mvn
+!/src
+target
+.env*

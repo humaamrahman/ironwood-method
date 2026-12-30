@@ -1,0 +1,4 @@
+# These run with sh, which fails on Windows line endings.
+/mvnw text eol=lf
+/scripts/pre-push text eol=lf
+*.cmd text eol=crlf

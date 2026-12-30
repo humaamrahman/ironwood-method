@@ -1,0 +1,525 @@
+{
+  "$schema": "https://calm.finos.org/release/1.4/meta/calm.json",
+  "unique-id": "training-tracker-architecture",
+  "name": "Ironwood Method",
+  "description": "An API and web client for logging training and seeing the week's balance across conditioning, strength, power, and joint health and mobility.",
+  "metadata": {
+    "status": "Agreed in ADR 0006, not deployed yet",
+    "scope": "The whole system. Clients are black boxes that call the API. Covers the main parts, hosting, network hops and protocols, and the flows for signing in and logging a session. Code layers are not modelled yet.",
+    "views": "Both views in diagrams.md come from this file. A relationship marked with the view high-level or detailed appears only in that one."
+  },
+  "adrs": [
+    "../docs/adr/0001-architecture.md",
+    "../docs/adr/0002-credits-and-weekly-blocks.md",
+    "../docs/adr/0003-sign-in.md",
+    "../docs/adr/0004-backups.md",
+    "../docs/adr/0005-faster-first-load.md",
+    "../docs/adr/0006-split-repositories.md"
+  ],
+  "nodes": [
+    {
+      "unique-id": "trainee",
+      "node-type": "actor",
+      "name": "Trainee",
+      "description": "Logs training and checks the week's balance, usually on a phone. Their judgment sets every score."
+    },
+    {
+      "unique-id": "training-tracker",
+      "node-type": "system",
+      "name": "Ironwood Method",
+      "description": "The whole product: the web client, the API and the database."
+    },
+    {
+      "unique-id": "web-app",
+      "node-type": "webclient",
+      "name": "Web Client",
+      "description": "The official web client. Closed source, so it is shown only as a client that calls the API. Holds an entry until it is saved, and does not calculate weekly totals.",
+      "metadata": {
+        "technology": "Web app in the browser"
+      }
+    },
+    {
+      "unique-id": "training-api",
+      "node-type": "service",
+      "name": "Training API",
+      "description": "Spring Boot server. Saves sessions with the credits the trainee chose, works out weekly totals, and limits each user to their own data.",
+      "metadata": {
+        "technology": "Spring Boot on Java 25"
+      },
+      "interfaces": [
+        {
+          "unique-id": "training-api-http",
+          "protocol": "HTTP",
+          "port": 80
+        }
+      ]
+    },
+    {
+      "unique-id": "training-database",
+      "node-type": "database",
+      "name": "Training Database",
+      "description": "Postgres. Stores accounts, sign-ins, sessions, credits and weekly blocks, and the shared modalities, methods, practices and target profiles. Weekly totals are not stored.",
+      "metadata": {
+        "technology": "Postgres"
+      },
+      "interfaces": [
+        {
+          "unique-id": "training-database-jdbc",
+          "protocol": "PostgreSQL over TLS, through JDBC",
+          "port": 5432
+        },
+        {
+          "unique-id": "training-database-postgres",
+          "protocol": "PostgreSQL over TLS",
+          "port": 5432,
+          "description": "A direct connection, not a pooled one, for Postgres's own backup tools."
+        }
+      ]
+    },
+    {
+      "unique-id": "google-sign-in",
+      "node-type": "system",
+      "name": "Google Sign-In",
+      "description": "External service that confirms who the trainee is. Ironwood Method stores no passwords.",
+      "metadata": {
+        "technology": "OpenID Connect"
+      },
+      "interfaces": [
+        {
+          "unique-id": "google-sign-in-https",
+          "protocol": "HTTPS, with OpenID Connect",
+          "port": 443
+        }
+      ]
+    },
+    {
+      "unique-id": "vercel",
+      "node-type": "system",
+      "name": "Vercel",
+      "description": "External hosting platform. Runs two projects: one serves the web client and forwards its requests, the other builds the API's Docker image and runs it as a container in Ohio, next to the database."
+    },
+    {
+      "unique-id": "trainee-browser",
+      "node-type": "system",
+      "name": "Trainee's Browser",
+      "description": "Usually on a phone. Downloads the web client and runs it."
+    },
+    {
+      "unique-id": "web-client-edge",
+      "node-type": "network",
+      "name": "Web Client Edge",
+      "description": "The address people open. Serves the web client's files from Vercel's CDN without waking the API, and forwards data and sign-in requests to the API, so the browser sees one site.",
+      "metadata": {
+        "technology": "Vercel's CDN and routing"
+      },
+      "interfaces": [
+        {
+          "unique-id": "web-client-edge-https",
+          "protocol": "HTTPS",
+          "port": 443
+        }
+      ]
+    },
+    {
+      "unique-id": "vercel-edge",
+      "node-type": "network",
+      "name": "API Edge",
+      "description": "The API project's own address on Vercel. Carries each request to the Vercel region where the API runs, where HTTPS ends. Never keeps data or sign-in responses, which say no-store.",
+      "metadata": {
+        "technology": "Vercel's CDN and routing"
+      },
+      "interfaces": [
+        {
+          "unique-id": "vercel-edge-https",
+          "protocol": "HTTPS",
+          "port": 443
+        }
+      ]
+    },
+    {
+      "unique-id": "app-container",
+      "node-type": "system",
+      "name": "API Container",
+      "description": "One Docker image, holding the API. Runs on Vercel's Container Runtime, which is in beta. Stops after 5 minutes without traffic, and the next request waits for it to start.",
+      "metadata": {
+        "region": "Ohio, cle1"
+      }
+    },
+    {
+      "unique-id": "neon",
+      "node-type": "system",
+      "name": "Neon",
+      "description": "External Postgres hosting platform. The free plan keeps only 6 hours of history."
+    },
+    {
+      "unique-id": "backup-script",
+      "node-type": "service",
+      "name": "Backup Script",
+      "description": "Run by the owner on their own computer. Saves a copy of the whole database, without sign-ins, and checks that it can be restored.",
+      "metadata": {
+        "technology": "PowerShell, with pg_dump in Docker"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "backup-script-reads-training-database",
+      "description": "Copies everything except sign-ins from",
+      "metadata": {
+        "access": "Database user name and password, never kept in the repository"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "backup-script"
+          },
+          "destination": {
+            "node": "training-database",
+            "interfaces": [
+              "training-database-postgres"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "trainee-uses-web-app",
+      "description": "Logs sessions and views the week's balance using",
+      "relationship-type": {
+        "interacts": {
+          "actor": "trainee",
+          "nodes": [
+            "web-app"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "web-app-calls-training-api",
+      "description": "Signs in and out, saves, changes and deletes sessions, switches profile, sets the time zone, and reads practices, weeks and insights through",
+      "metadata": {
+        "view": "high-level"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "web-app"
+          },
+          "destination": {
+            "node": "training-api",
+            "interfaces": [
+              "training-api-http"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "web-app-sends-to-web-client-edge",
+      "description": "Loads the page and its files, and sends and receives JSON through",
+      "metadata": {
+        "view": "detailed",
+        "access": "The page and its files are public. Data needs the session cookie, and changes also need the CSRF token"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "web-app"
+          },
+          "destination": {
+            "node": "web-client-edge",
+            "interfaces": [
+              "web-client-edge-https"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "web-client-edge-forwards-to-vercel-edge",
+      "description": "Forwards data and sign-in requests to",
+      "metadata": {
+        "view": "detailed",
+        "access": "Passes on the cookie and token. The API's address is public, and the API checks every request"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "web-client-edge"
+          },
+          "destination": {
+            "node": "vercel-edge",
+            "interfaces": [
+              "vercel-edge-https"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "vercel-edge-forwards-to-training-api",
+      "description": "Forwards every request to",
+      "metadata": {
+        "view": "detailed",
+        "access": "Passes on the cookie and token, which the API checks"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "vercel-edge"
+          },
+          "destination": {
+            "node": "training-api",
+            "interfaces": [
+              "training-api-http"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "web-app-uses-google-sign-in",
+      "description": "Sends the browser to sign in with",
+      "metadata": {
+        "access": "The trainee signs in to their Google account"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "web-app"
+          },
+          "destination": {
+            "node": "google-sign-in",
+            "interfaces": [
+              "google-sign-in-https"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "training-api-uses-training-database",
+      "description": "Stores training data in and reads it from",
+      "metadata": {
+        "access": "Database user name and password, from Vercel's settings"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "training-api"
+          },
+          "destination": {
+            "node": "training-database",
+            "interfaces": [
+              "training-database-jdbc"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "training-api-uses-google-sign-in",
+      "description": "Confirms the trainee's identity with",
+      "metadata": {
+        "access": "Google client ID and secret, from Vercel's settings"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "training-api"
+          },
+          "destination": {
+            "node": "google-sign-in",
+            "interfaces": [
+              "google-sign-in-https"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "training-tracker-contains",
+      "description": "Is made up of",
+      "relationship-type": {
+        "composed-of": {
+          "container": "training-tracker",
+          "nodes": [
+            "web-app",
+            "training-api",
+            "training-database"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "web-app-runs-in-browser",
+      "description": "Runs in the browser, after its own host has served its files",
+      "relationship-type": {
+        "deployed-in": {
+          "container": "trainee-browser",
+          "nodes": [
+            "web-app"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "training-api-runs-in-container",
+      "description": "Runs in the container",
+      "relationship-type": {
+        "deployed-in": {
+          "container": "app-container",
+          "nodes": [
+            "training-api"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "container-runs-on-vercel",
+      "description": "Run on Vercel, as two separate projects",
+      "relationship-type": {
+        "deployed-in": {
+          "container": "vercel",
+          "nodes": [
+            "web-client-edge",
+            "vercel-edge",
+            "app-container"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "training-database-runs-on-neon",
+      "description": "Runs as a managed Postgres database",
+      "relationship-type": {
+        "deployed-in": {
+          "container": "neon",
+          "nodes": [
+            "training-database"
+          ]
+        }
+      }
+    }
+  ],
+  "flows": [
+    {
+      "unique-id": "sign-in",
+      "name": "Sign in",
+      "description": "A trainee signs in with Google. The first sign-in creates the account. A sign-in ends 30 days after the last visit.",
+      "requirement-url": "../docs/adr/0003-sign-in.md",
+      "transitions": [
+        {
+          "relationship-unique-id": "trainee-uses-web-app",
+          "sequence-number": 1,
+          "description": "Taps Sign in with Google",
+          "direction": "source-to-destination"
+        },
+        {
+          "relationship-unique-id": "web-app-calls-training-api",
+          "sequence-number": 2,
+          "description": "Opens the sign-in address",
+          "direction": "source-to-destination"
+        },
+        {
+          "relationship-unique-id": "web-app-calls-training-api",
+          "sequence-number": 3,
+          "description": "Redirects the browser to Google",
+          "direction": "destination-to-source"
+        },
+        {
+          "relationship-unique-id": "web-app-uses-google-sign-in",
+          "sequence-number": 4,
+          "description": "Opens the Google page where the trainee confirms who they are",
+          "direction": "source-to-destination"
+        },
+        {
+          "relationship-unique-id": "web-app-uses-google-sign-in",
+          "sequence-number": 5,
+          "description": "Redirects the browser back with a one-time code",
+          "direction": "destination-to-source"
+        },
+        {
+          "relationship-unique-id": "web-app-calls-training-api",
+          "sequence-number": 6,
+          "description": "Delivers the code",
+          "direction": "source-to-destination"
+        },
+        {
+          "relationship-unique-id": "training-api-uses-google-sign-in",
+          "sequence-number": 7,
+          "description": "Exchanges the code for the trainee's identity",
+          "direction": "source-to-destination"
+        },
+        {
+          "relationship-unique-id": "training-api-uses-google-sign-in",
+          "sequence-number": 8,
+          "description": "Returns their Google ID and name, but no email address",
+          "direction": "destination-to-source"
+        },
+        {
+          "relationship-unique-id": "training-api-uses-training-database",
+          "sequence-number": 9,
+          "description": "Creates the account or updates its name, and stores the sign-in",
+          "direction": "source-to-destination"
+        },
+        {
+          "relationship-unique-id": "web-app-calls-training-api",
+          "sequence-number": 10,
+          "description": "Sets the session cookie and opens the app",
+          "direction": "destination-to-source"
+        }
+      ]
+    },
+    {
+      "unique-id": "log-a-session",
+      "name": "Log a session",
+      "description": "A signed-in trainee logs a session, from the first tap to the saved result. Credits are saved exactly as the trainee chose them. If the save fails, the entry stays on screen so the trainee can retry.",
+      "requirement-url": "../docs/domain.md",
+      "transitions": [
+        {
+          "relationship-unique-id": "trainee-uses-web-app",
+          "sequence-number": 1,
+          "description": "Taps a practice and Full or Partial, and answers the extra question if there is one",
+          "direction": "source-to-destination"
+        },
+        {
+          "relationship-unique-id": "trainee-uses-web-app",
+          "sequence-number": 2,
+          "description": "Reviews the credits, changes any they want to, and taps Save",
+          "direction": "source-to-destination"
+        },
+        {
+          "relationship-unique-id": "web-app-calls-training-api",
+          "sequence-number": 3,
+          "description": "Sends the session and its final credits",
+          "direction": "source-to-destination"
+        },
+        {
+          "relationship-unique-id": "training-api-uses-training-database",
+          "sequence-number": 4,
+          "description": "Saves the session and credits in one transaction, and creates the weekly block if that week has none",
+          "direction": "source-to-destination"
+        },
+        {
+          "relationship-unique-id": "training-api-uses-training-database",
+          "sequence-number": 5,
+          "description": "Confirms the save",
+          "direction": "destination-to-source"
+        },
+        {
+          "relationship-unique-id": "web-app-calls-training-api",
+          "sequence-number": 6,
+          "description": "Returns the saved session",
+          "direction": "destination-to-source"
+        },
+        {
+          "relationship-unique-id": "trainee-uses-web-app",
+          "sequence-number": 7,
+          "description": "Shows that the session is saved",
+          "direction": "destination-to-source"
+        }
+      ]
+    }
+  ]
+}

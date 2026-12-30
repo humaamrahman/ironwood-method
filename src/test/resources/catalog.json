@@ -1,0 +1,444 @@
+{
+  "modalities": [
+    {
+      "id": "conditioning",
+      "name": "Conditioning",
+      "methods": [
+        {
+          "id": "zone-2",
+          "name": "Zone 2",
+          "description": "Easy, steady work. You can hold a conversation"
+        },
+        {
+          "id": "tempo",
+          "name": "Tempo",
+          "description": "Comfortably hard. You can only manage a few words"
+        },
+        {
+          "id": "vo2max",
+          "name": "VO2max",
+          "description": "All-out efforts, however short"
+        }
+      ]
+    },
+    {
+      "id": "strength",
+      "name": "Strength",
+      "methods": [
+        {
+          "id": "knee-dominant",
+          "name": "Knee-dominant",
+          "description": "All kinds of squat and lunge variations"
+        },
+        {
+          "id": "hinge",
+          "name": "Hinge",
+          "description": "Deadlift variations"
+        },
+        {
+          "id": "push",
+          "name": "Push",
+          "description": "Upper-body pushing"
+        },
+        {
+          "id": "pull",
+          "name": "Pull",
+          "description": "Upper-body pulling"
+        },
+        {
+          "id": "rotational",
+          "name": "Rotational",
+          "description": "Twisting, or resisting a twist, through your trunk"
+        },
+        {
+          "id": "core-isolation",
+          "name": "Core isolation",
+          "description": "Work aimed directly at your core, not core used in squats or deadlifts"
+        }
+      ]
+    },
+    {
+      "id": "power",
+      "name": "Power",
+      "methods": [
+        {
+          "id": "high-neural",
+          "name": "High neural",
+          "description": "Short, explosive bursts, then you need to rest"
+        },
+        {
+          "id": "mixed",
+          "name": "Mixed",
+          "description": "Fast, powerful work at a pace you can keep going"
+        }
+      ]
+    },
+    {
+      "id": "joint-health",
+      "name": "Joint health and mobility",
+      "methods": [
+        {
+          "id": "elbow",
+          "name": "Elbow",
+          "description": "Rehab or mobility work for your elbows"
+        },
+        {
+          "id": "shoulder",
+          "name": "Shoulder",
+          "description": "Rehab or mobility work for your shoulders, including light clubs"
+        },
+        {
+          "id": "hip",
+          "name": "Hip",
+          "description": "Rehab or mobility work for your hips"
+        },
+        {
+          "id": "lower-back",
+          "name": "Lower back",
+          "description": "Rehab or mobility work for your lower back"
+        },
+        {
+          "id": "other-joint",
+          "name": "Other",
+          "description": "Rehab or mobility work for any other joint, such as knees, ankles, wrists or neck, and mobility drills"
+        }
+      ]
+    }
+  ],
+  "practices": [
+    {
+      "id": "kettlebell-complexes",
+      "name": "Kettlebell complexes",
+      "skill": true,
+      "methodIds": [
+        "mixed",
+        "tempo",
+        "hinge"
+      ],
+      "extraQuestion": {
+        "text": "Any overhead pressing?",
+        "methodId": "push"
+      }
+    },
+    {
+      "id": "mace-swings",
+      "name": "Mace swings",
+      "skill": true,
+      "methodIds": [
+        "high-neural",
+        "rotational",
+        "pull"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "sprints",
+      "name": "Sprints",
+      "skill": false,
+      "methodIds": [
+        "high-neural",
+        "vo2max"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "light-club-work",
+      "name": "Light club work",
+      "skill": true,
+      "methodIds": [
+        "shoulder"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "jump-rope",
+      "name": "Jump rope",
+      "skill": false,
+      "methodIds": [
+        "tempo"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "heavy-snatches",
+      "name": "Heavy snatches",
+      "skill": true,
+      "methodIds": [
+        "high-neural",
+        "hinge"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "burpees",
+      "name": "Burpees",
+      "skill": false,
+      "methodIds": [
+        "vo2max"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "easy-run",
+      "name": "Easy run",
+      "skill": false,
+      "methodIds": [
+        "zone-2"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "fast-run",
+      "name": "Fast run",
+      "skill": false,
+      "methodIds": [
+        "tempo"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "squats-and-lunges",
+      "name": "Squats and lunges",
+      "skill": false,
+      "methodIds": [
+        "knee-dominant"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "deadlifts",
+      "name": "Deadlifts",
+      "skill": false,
+      "methodIds": [
+        "hinge"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "push-ups-and-bench-press",
+      "name": "Push-ups and bench press",
+      "skill": false,
+      "methodIds": [
+        "push"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "pull-ups-and-rows",
+      "name": "Pull-ups and rows",
+      "skill": false,
+      "methodIds": [
+        "pull"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "hanging-leg-raises",
+      "name": "Hanging leg raises",
+      "skill": false,
+      "methodIds": [
+        "core-isolation"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "plyometrics-and-jumps",
+      "name": "Plyometrics and jumps",
+      "skill": false,
+      "methodIds": [
+        "high-neural"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "agility-work",
+      "name": "Agility work",
+      "skill": false,
+      "methodIds": [
+        "mixed"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "landmine-work",
+      "name": "Landmine work",
+      "skill": true,
+      "methodIds": [
+        "mixed",
+        "rotational"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "banded-pushdowns",
+      "name": "Banded pushdowns",
+      "skill": false,
+      "methodIds": [
+        "elbow"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "inner-and-outer-hip-work",
+      "name": "Inner and outer hip work",
+      "skill": false,
+      "methodIds": [
+        "hip"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "back-extensions",
+      "name": "Back extensions",
+      "skill": false,
+      "methodIds": [
+        "lower-back"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "other-zone-2",
+      "name": "Other Zone 2",
+      "skill": false,
+      "methodIds": [
+        "zone-2"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "other-tempo",
+      "name": "Other tempo",
+      "skill": false,
+      "methodIds": [
+        "tempo"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "other-vo2max",
+      "name": "Other VO2max",
+      "skill": false,
+      "methodIds": [
+        "vo2max"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "other-knee-dominant",
+      "name": "Other knee-dominant",
+      "skill": false,
+      "methodIds": [
+        "knee-dominant"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "other-hinge",
+      "name": "Other hinge",
+      "skill": false,
+      "methodIds": [
+        "hinge"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "other-push",
+      "name": "Other push",
+      "skill": false,
+      "methodIds": [
+        "push"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "other-pull",
+      "name": "Other pull",
+      "skill": false,
+      "methodIds": [
+        "pull"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "other-rotational",
+      "name": "Other rotational",
+      "skill": false,
+      "methodIds": [
+        "rotational"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "other-core-isolation",
+      "name": "Other core isolation",
+      "skill": false,
+      "methodIds": [
+        "core-isolation"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "other-high-neural",
+      "name": "Other high neural",
+      "skill": false,
+      "methodIds": [
+        "high-neural"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "other-mixed",
+      "name": "Other mixed",
+      "skill": false,
+      "methodIds": [
+        "mixed"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "elbow-work",
+      "name": "Other elbow work",
+      "skill": false,
+      "methodIds": [
+        "elbow"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "shoulder-work",
+      "name": "Other shoulder work",
+      "skill": false,
+      "methodIds": [
+        "shoulder"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "hip-work",
+      "name": "Other hip work",
+      "skill": false,
+      "methodIds": [
+        "hip"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "lower-back-work",
+      "name": "Other lower back work",
+      "skill": false,
+      "methodIds": [
+        "lower-back"
+      ],
+      "extraQuestion": null
+    },
+    {
+      "id": "other-joint-or-mobility-work",
+      "name": "Other joint or mobility work",
+      "skill": false,
+      "methodIds": [
+        "other-joint"
+      ],
+      "extraQuestion": null
+    }
+  ]
+}
